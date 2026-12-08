@@ -4,7 +4,7 @@ let tok = null, tokExp = 0;
 
 async function token() {
   if (tok && Date.now() < tokExp) return tok;
-  const id = process.env.BLIZZARD_CLIENT_ID, sec = process.env.BLIZZARD_CLIENT_SECRET;
+  const id = (process.env.BLIZZARD_CLIENT_ID || "").trim(), sec = (process.env.BLIZZARD_CLIENT_SECRET || "").trim();
   if (!id || !sec) throw Object.assign(new Error("config"), { code: "config" });
   const r = await fetch("https://oauth.battle.net/token", {
     method: "POST",
