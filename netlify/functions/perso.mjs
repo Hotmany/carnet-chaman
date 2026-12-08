@@ -14,7 +14,7 @@ async function token() {
     },
     body: "grant_type=client_credentials"
   });
-  if (!r.ok) throw Object.assign(new Error("auth " + r.status), { code: "auth" });
+  if (!r.ok) throw Object.assign(new Error("auth " + r.status), { code: "auth", detail: { statut: r.status, longueurId: id.length, longueurSecret: sec.length } });
   const j = await r.json();
   tok = j.access_token;
   tokExp = Date.now() + Math.max(60, (j.expires_in || 3600) - 300) * 1000;
@@ -47,7 +47,7 @@ export default async (req) => {
 
   let t;
   try { t = await token(); }
-  catch (e) { return json({ erreur: e.code || "auth" }, 500); }
+  catch (e) { return json({ erreur: e.code || "auth", detail: e.detail || null, v: 3 }, 500); }
 
   const base = `https://${region}.api.blizzard.com/profile/wow/character/${encodeURIComponent(nom)}`;
   const q = `?namespace=profile-forever-${region}&locale=fr_FR`;
